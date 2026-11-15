@@ -70,6 +70,7 @@ export function crearServicioKardex({ Empresa, Insumo, MovimientoKardex }, auth)
     presentacion: m.presentacion ?? null,
     referencia: m.referencia ?? null,
     anulaA: m.anulaA ? String(m.anulaA) : null,
+    anulaTipo: m.anulaTipo ?? null,
     detalle: m.detalle ?? null,
     creadoPor: m.creadoPor ? String(m.creadoPor) : null,
     ts: m.ts,
@@ -398,7 +399,7 @@ export function crearServicioKardex({ Empresa, Insumo, MovimientoKardex }, auth)
     const r = await aplicar({
       empresaId, insumoId, tipo: "anulacion", signo: original.cantidad > 0 ? -1 : 1, cantidad: Math.abs(original.cantidad),
       detalle: motivo, referencia, creadoPor: actor.usuarioId ?? null,
-      calcular: (estado, ultimo) => deshacerMovimiento(estado, original, String(ultimo?._id) === String(original._id) ? previo : null), extra: { anulaA: movimientoId },
+      calcular: (estado, ultimo) => deshacerMovimiento(estado, original, String(ultimo?._id) === String(original._id) ? previo : null), extra: { anulaA: movimientoId, anulaTipo: original.tipo },
     });
     if (r.yaRegistrado) throw new ErrorKardex("ESTADO_INVALIDO", "este movimiento ya fue anulado");
     return respuesta(insumo, r);

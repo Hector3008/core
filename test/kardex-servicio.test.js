@@ -341,6 +341,7 @@ describe("anular y corregir movimientos (5.84)", () => {
     const r = await anular(mala.movimiento.id);
     assert.deepEqual([r.existencia, r.costoPromedio, r.movimiento.tipo, r.movimiento.cantidad], [1000, 0.08, "anulacion", -1000000]);
     assert.equal(r.movimiento.anulaA, mala.movimiento.id);
+    assert.equal(r.movimiento.anulaTipo, "compra");
     assert.equal(r.movimiento.detalle, "me equivoqué");
     const s = await saldo();
     assert.deepEqual([s.existencia, s.costoPromedio], [1000, 0.08]);
