@@ -68,6 +68,10 @@ export const empresaSchema = marcarGlobal(
         telefono: String,
         pie: String,
       },
+      // Facturas pedidas (5.88): reglas de la empresa para marcarlas como emitidas.
+      facturacion: {
+        numeroObligatorio: Boolean, // sin fijar: el número de la factura es opcional
+      },
       servicios: [
         {
           _id: false,

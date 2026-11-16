@@ -37,6 +37,9 @@ export function montarRutas(router, { auth, autenticar, requierePermiso, emplead
   // Datos de la empresa para sus comprobantes (5.34): razón social, RUC, dirección, teléfono y pie
   router.get("/datos-empresa", ...con("empresa:datos"), m.leerDatos);
   router.put("/datos-empresa", ...con("empresa:datos"), m.guardarDatos);
+  // Facturas pedidas (5.88): si el número de la factura es obligatorio al marcarla como emitida
+  router.get("/facturacion", ...con("empresa:datos"), m.leerFacturacion);
+  router.put("/facturacion", ...con("empresa:datos"), m.guardarFacturacion);
   router.post("/dispositivos/codigo", ...con("dispositivo:gestionar"), m.crearCodigo);
   router.get("/dispositivos", ...con("dispositivo:gestionar"), m.listarDispositivos);
   router.delete("/dispositivos/:id", ...con("dispositivo:gestionar"), m.revocarDispositivo);

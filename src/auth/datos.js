@@ -11,6 +11,23 @@ export function crearServicioDatos({ Empresa }, { responderError, exigirCsrf }) 
     return e;
   }
 
+  // Facturas pedidas (5.88): hoy una sola regla, si el número de la factura es obligatorio al marcarla como emitida.
+  const facturacionDe = (empresa) => ({ numeroObligatorio: empresa?.facturacion?.numeroObligatorio === true });
+
+  async function leerFacturacion({ empresaId }) {
+    return facturacionDe(await empresaOrError(empresaId));
+  }
+
+  async function guardarFacturacion({ empresaId, cambios }) {
+    await empresaOrError(empresaId);
+    if (!cambios || typeof cambios !== "object" || Array.isArray(cambios)) throw new ErrorAuth("DATOS_INVALIDOS", "se esperaba un objeto con los cambios");
+    const extra = Object.keys(cambios).filter((k) => k !== "numeroObligatorio");
+    if (extra.length) throw new ErrorAuth("DATOS_INVALIDOS", `campos no admitidos (${extra.join(", ")})`);
+    if (typeof cambios.numeroObligatorio !== "boolean") throw new ErrorAuth("DATOS_INVALIDOS", "numeroObligatorio: true o false");
+    await Empresa.updateOne({ _id: empresaId }, { $set: { "facturacion.numeroObligatorio": cambios.numeroObligatorio } });
+    return leerFacturacion({ empresaId });
+  }
+
   const respuesta = (empresa) => ({ datos: datosDe(empresa), vista: emisorDe(empresa) });
 
   /** `datos`: lo guardado (cada campo o null); `vista`: cómo se imprime en un recibo (con el nombre y el logo). */
@@ -37,8 +54,13 @@ export function crearServicioDatos({ Empresa }, { responderError, exigirCsrf }) 
   };
 
   return {
-    api: { leerDatos, guardarDatos },
+    api: { leerDatos, guardarDatos, leerFacturacion, guardarFacturacion },
     manejadores: {
+      leerFacturacion: envolver(async (req, res) => res.status(200).json(await leerFacturacion({ empresaId: req.auth.empresaId }))),
+      guardarFacturacion: envolver(async (req, res) => {
+        exigirCsrf(req);
+        res.status(200).json(await guardarFacturacion({ empresaId: req.auth.empresaId, cambios: req.body }));
+      }),
       leerDatos: envolver(async (req, res) => res.status(200).json(await leerDatos({ empresaId: req.auth.empresaId }))),
       guardarDatos: envolver(async (req, res) => {
         exigirCsrf(req);

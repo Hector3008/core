@@ -109,4 +109,34 @@ describe("datos de la empresa (servicio y manejadores)", () => {
     await svc.manejadores.leerDatos({ auth: { empresaId: "E1" } }, lee, assert.fail);
     assert.equal(lee.cuerpo.datos.pie, "Hola");
   });
+
+  it("facturación (5.88): el número obligatorio nace en false, se guarda y exige booleano y CSRF", async () => {
+    const e = { _id: "E1", activa: true, nombre: "Café" };
+    const Empresa = {
+      findById: (id) => ({ lean: async () => (id === e._id ? structuredClone(e) : null) }),
+      updateOne: async (f, c) => {
+        e.facturacion ??= {};
+        for (const [k, v] of Object.entries(c.$set ?? {})) e.facturacion[k.replace("facturacion.", "")] = v;
+      },
+    };
+    const base = {
+      responderError: (r, err, next) => (err instanceof ErrorAuth ? r.status(err.status).json({ error: err.message, codigo: err.codigo }) : next(err)),
+      exigirCsrf: (req) => {
+        if (!req.headers?.["x-requested-with"]) throw new ErrorAuth("CSRF", "falta x-requested-with");
+      },
+    };
+    const svc = crearServicioDatos({ Empresa }, base);
+    assert.deepEqual(await svc.api.leerFacturacion({ empresaId: "E1" }), { numeroObligatorio: false });
+    assert.deepEqual(await svc.api.guardarFacturacion({ empresaId: "E1", cambios: { numeroObligatorio: true } }), { numeroObligatorio: true });
+    assert.deepEqual(await svc.api.guardarFacturacion({ empresaId: "E1", cambios: { numeroObligatorio: false } }), { numeroObligatorio: false });
+    for (const malo of [{ numeroObligatorio: "si" }, { numeroObligatorio: 1 }, {}, { numeroObligatorio: true, otra: 1 }, null, []])
+      await assert.rejects(() => svc.api.guardarFacturacion({ empresaId: "E1", cambios: malo }), (err) => err.codigo === "DATOS_INVALIDOS");
+    await assert.rejects(() => svc.api.leerFacturacion({ empresaId: "otra" }), (err) => err.codigo === "NO_ENCONTRADO");
+    const sin = res();
+    await svc.manejadores.guardarFacturacion({ method: "PUT", headers: {}, auth: { empresaId: "E1" }, body: { numeroObligatorio: true } }, sin, assert.fail);
+    assert.equal(sin.codigo, 403);
+    const ok = res();
+    await svc.manejadores.guardarFacturacion({ method: "PUT", headers: { "x-requested-with": "fetch" }, auth: { empresaId: "E1" }, body: { numeroObligatorio: true } }, ok, assert.fail);
+    assert.deepEqual([ok.codigo, ok.cuerpo], [200, { numeroObligatorio: true }]);
+  });
 });
