@@ -79,6 +79,32 @@ export const PLANTILLAS = {
     ],
   },
 
+  // tocr (to Case Record): clientes, sujetos atendidos y servicios prestados por caso (arquitectura 5.90).
+  // Nombres de rol propios de tocr: no chocan con los de tobt, topd ni agatas.
+  tocr: {
+    recepcion_casos: [
+      "estacion:recepcion",
+      "documento:crear",
+      "documento:leer",
+      "documento:editar",
+      "catalogo:leer",
+      "cliente:*",
+    ],
+    atencion_casos: [
+      "estacion:atencion",
+      "documento:leer",
+      "documento:editar",
+      "catalogo:leer",
+      "cliente:leer",
+    ],
+    consulta_casos: [
+      "estacion:consulta",
+      "documento:leer",
+      "catalogo:leer",
+      "cliente:leer",
+    ],
+  },
+
   agatas: {
     mesero_juego: ["juego:validar", "juego:leer"],
   },
